@@ -34,8 +34,10 @@ public class ApiKeyFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
 
-        // Actuator health endpoint is always accessible for Docker health checks
-        if (request.getRequestURI().startsWith("/actuator")) {
+        // Actuator and Swagger UI endpoints are always accessible without an API key
+        String uri = request.getRequestURI();
+        if (uri.startsWith("/actuator") || uri.startsWith("/swagger-ui")
+                || uri.startsWith("/v3/api-docs")) {
             filterChain.doFilter(request, response);
             return;
         }

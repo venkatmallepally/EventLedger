@@ -13,6 +13,7 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.Map;
 
@@ -42,8 +43,8 @@ public class AccountServiceClient {
     }
 
     public record TransactionRequest(
-            String event_id, String type, double amount,
-            String currency, String event_timestamp) {}
+            String eventId, String type, BigDecimal amount,
+            String currency, String eventTimestamp) {}
 
     /**
      * Forward event to Account Service. Protected by a Resilience4j circuit breaker.
@@ -54,7 +55,7 @@ public class AccountServiceClient {
     public void applyTransaction(EventRequest event, String traceId) {
         var body = new TransactionRequest(
                 event.eventId(), event.type(),
-                event.amount().doubleValue(),
+                event.amount(),
                 event.currency(), event.eventTimestamp()
         );
         try {
