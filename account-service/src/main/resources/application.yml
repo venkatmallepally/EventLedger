@@ -43,6 +43,9 @@ management:
   endpoint:
     health:
       show-details: always
+  tracing:
+    sampling:
+      probability: 1.0   # trace every request (default is 0.1 = 10%)
 
 logging:
   pattern:

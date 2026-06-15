@@ -311,7 +311,8 @@ class EventGatewayTest {
     void response_includesTraceIdHeader() throws Exception {
         mvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
-                .andExpect(header().exists("X-Trace-Id"));
+                .andExpect(header().exists("X-Trace-Id"))
+                .andExpect(header().string("X-Trace-Id", not(equalTo("none"))));
     }
 
     // -----------------------------------------------------------------------
