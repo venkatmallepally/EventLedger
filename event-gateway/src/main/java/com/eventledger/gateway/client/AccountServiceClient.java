@@ -7,11 +7,13 @@ import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
 import java.util.Map;
 
 @Component
@@ -25,8 +27,13 @@ public class AccountServiceClient {
 
     public AccountServiceClient(AccountServiceProperties props) {
         this.props = props;
+        Duration timeout = Duration.ofSeconds(props.getTimeoutSeconds());
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(timeout);
+        factory.setReadTimeout(timeout);
         this.restClient = RestClient.builder()
                 .baseUrl(props.getUrl())
+                .requestFactory(factory)
                 .requestInterceptor((request, body, execution) -> {
                     request.getHeaders().set("X-Internal-Api-Key", props.getInternalApiKey());
                     return execution.execute(request, body);
