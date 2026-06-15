@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:gateway-test;DB_CLOSE_DELAY=-1
+
+app:
+  rate-limit:
+    capacity: 10
+    refillTokens: 10
+    refillPeriodSeconds: 60
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      accountService:
+        slidingWindowSize: 3
+        failureRateThreshold: 100
+        waitDurationInOpenState: 1h
+        permittedNumberOfCallsInHalfOpenState: 1
