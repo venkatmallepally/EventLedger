@@ -11,8 +11,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
+
+import org.springframework.data.domain.Page;
 
 @RestController
 @RequestMapping("/events")
@@ -53,9 +54,11 @@ public class EventController {
     }
 
     @GetMapping
-    public List<EventResponse> listEvents(
+    public Page<EventResponse> listEvents(
             @RequestParam String account,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
             @RequestHeader(value = "traceparent", defaultValue = "") String traceId) {
-        return service.listEvents(account, traceId);
+        return service.listEvents(account, page, size, traceId);
     }
 }

@@ -11,13 +11,14 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -92,10 +93,13 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public List<EventResponse> listEvents(String accountId, String traceId) {
-        List<Event> events = repo.findByAccountIdOrderByEventTsAsc(accountId);
-        log.info("Events listed accountId={} count={} traceId={}", accountId, events.size(), traceId);
-        return events.stream().map(this::toResponse).toList();
+    public Page<EventResponse> listEvents(String accountId, int page, int size, String traceId) {
+        Page<EventResponse> result = repo
+                .findByAccountIdOrderByEventTsAsc(accountId, PageRequest.of(page, size))
+                .map(this::toResponse);
+        log.info("Events listed accountId={} page={} size={} total={} traceId={}",
+                accountId, page, size, result.getTotalElements(), traceId);
+        return result;
     }
 
     private EventResponse toResponse(Event e) {

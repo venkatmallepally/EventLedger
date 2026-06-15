@@ -5,7 +5,6 @@ import com.eventledger.account.entity.Transaction;
 import com.eventledger.account.repository.TransactionRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,9 +51,9 @@ public class AccountService {
     public BalanceResponse getBalance(String accountId, String traceId) {
         BigDecimal balance = repo.computeBalance(accountId);
         log.info("Balance fetched accountId={} balance={} traceId={}", accountId, balance, traceId);
-        // Use USD as fallback currency when the account has no transactions
-        List<Transaction> txns = repo.findByAccountIdOrderByEventTsAsc(accountId);
-        String currency = txns.isEmpty() ? "USD" : txns.get(0).getCurrency();
+        String currency = repo.findFirstByAccountIdOrderByEventTsAsc(accountId)
+                .map(Transaction::getCurrency)
+                .orElse("USD");
         return new BalanceResponse(accountId, balance.setScale(2), currency);
     }
 

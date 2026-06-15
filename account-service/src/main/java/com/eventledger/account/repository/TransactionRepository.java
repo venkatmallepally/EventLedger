@@ -13,7 +13,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     Optional<Transaction> findByEventId(String eventId);
 
-    List<Transaction> findByAccountIdOrderByEventTsAsc(String accountId);
+    // Single-row query used only for currency lookup — avoids loading all transactions
+    Optional<Transaction> findFirstByAccountIdOrderByEventTsAsc(String accountId);
 
     @Query("""
         SELECT COALESCE(SUM(CASE WHEN t.type = 'CREDIT' THEN t.amount ELSE -t.amount END), 0)

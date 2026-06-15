@@ -246,11 +246,12 @@ class EventGatewayTest {
                         .param("account", accountId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.totalElements").value(2))
                 // First element has the earlier eventTimestamp (chronological order)
-                .andExpect(jsonPath("$[0].eventId").value("evt-list-1"))
-                .andExpect(jsonPath("$[1].eventId").value("evt-list-2"));
+                .andExpect(jsonPath("$.content[0].eventId").value("evt-list-1"))
+                .andExpect(jsonPath("$.content[1].eventId").value("evt-list-2"));
     }
 
     // -----------------------------------------------------------------------
