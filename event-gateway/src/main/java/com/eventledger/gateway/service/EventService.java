@@ -27,10 +27,13 @@ public class EventService {
 
     private final EventRepository repo;
     private final ObjectMapper mapper;
+    private final com.eventledger.gateway.client.AccountServiceClient accountClient;
 
-    public EventService(EventRepository repo, ObjectMapper mapper) {
+    public EventService(EventRepository repo, ObjectMapper mapper,
+                        com.eventledger.gateway.client.AccountServiceClient accountClient) {
         this.repo = repo;
         this.mapper = mapper;
+        this.accountClient = accountClient;
     }
 
     /**
@@ -63,6 +66,10 @@ public class EventService {
         Event saved = repo.save(e);
         log.info("Event stored eventId={} accountId={} type={} amount={} traceId={}",
                 req.eventId(), req.accountId(), req.type(), req.amount(), traceId);
+
+        // Forward to Account Service — throws ResponseStatusException on failure
+        accountClient.applyTransaction(req, traceId);
+
         return Map.entry(toResponse(saved), false);
     }
 
