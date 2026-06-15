@@ -1,0 +1,61 @@
+server:
+  port: 8000
+
+spring:
+  application:
+    name: event-gateway
+  datasource:
+    url: jdbc:h2:file:./data/event-gateway;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  sql:
+    init:
+      mode: always
+  h2:
+    console:
+      enabled: false
+
+# Account Service connection
+app:
+  account-service:
+    url: ${ACCOUNT_SERVICE_URL:http://localhost:8001}
+    internal-api-key: ${INTERNAL_API_KEY:internal-secret-key}
+    timeout-seconds: 5
+  # JWT settings
+  jwt:
+    secret: ${JWT_SECRET:default-dev-secret-key-must-be-at-least-256-bits-long!!}
+    expiration-ms: 3600000   # 1 hour
+  # Rate limiting: requests per minute per IP
+  rate-limit:
+    capacity: 60
+    refill-tokens: 60
+    refill-period-seconds: 60
+
+# Resilience4j circuit breaker
+resilience4j:
+  circuitbreaker:
+    instances:
+      accountService:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 3
+        registerHealthIndicator: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,circuitbreakers,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  pattern:
+    console: ""

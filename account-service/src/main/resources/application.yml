@@ -1,0 +1,38 @@
+server:
+  port: 8001
+
+spring:
+  application:
+    name: account-service
+  datasource:
+    url: jdbc:h2:file:./data/account-service;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  sql:
+    init:
+      mode: always
+  h2:
+    console:
+      enabled: false
+
+# Internal API key — Gateway must send this header on every request
+app:
+  internal-api-key: ${INTERNAL_API_KEY:internal-secret-key}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  pattern:
+    console: ""
