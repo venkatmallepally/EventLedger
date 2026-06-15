@@ -1,0 +1,40 @@
+services:
+
+  # ── Account Service (internal, port 8001) ───────────────────────────────────
+  account-service:
+    build:
+      context: .
+      dockerfile: account-service/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-internal-secret-key}
+    volumes:
+      - account-data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8001/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  # ── Event Gateway (public-facing, port 8000) ─────────────────────────────────
+  event-gateway:
+    build:
+      context: .
+      dockerfile: event-gateway/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      ACCOUNT_SERVICE_URL: http://account-service:8001
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-internal-secret-key}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-must-be-256-bits-minimum!!}
+    volumes:
+      - gateway-data:/app/data
+    depends_on:
+      account-service:
+        condition: service_healthy
+
+volumes:
+  account-data:
+  gateway-data:
