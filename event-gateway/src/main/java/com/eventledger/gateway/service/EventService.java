@@ -3,6 +3,8 @@ package com.eventledger.gateway.service;
 import com.eventledger.gateway.dto.EventRequest;
 import com.eventledger.gateway.dto.EventResponse;
 import com.eventledger.gateway.entity.Event;
+import com.eventledger.gateway.kafka.TransactionEvent;
+import com.eventledger.gateway.kafka.TransactionEventPublisher;
 import com.eventledger.gateway.repository.EventRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -28,12 +30,15 @@ public class EventService {
     private final EventRepository repo;
     private final ObjectMapper mapper;
     private final com.eventledger.gateway.client.AccountServiceClient accountClient;
+    private final TransactionEventPublisher eventPublisher;
 
     public EventService(EventRepository repo, ObjectMapper mapper,
-                        com.eventledger.gateway.client.AccountServiceClient accountClient) {
+                        com.eventledger.gateway.client.AccountServiceClient accountClient,
+                        TransactionEventPublisher eventPublisher) {
         this.repo = repo;
         this.mapper = mapper;
         this.accountClient = accountClient;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -66,6 +71,11 @@ public class EventService {
         Event saved = repo.save(e);
         log.info("Event stored eventId={} accountId={} type={} amount={} traceId={}",
                 req.eventId(), req.accountId(), req.type(), req.amount(), traceId);
+
+        // Publish to Kafka audit bus (fire-and-forget, never blocks the HTTP response)
+        eventPublisher.publish(new TransactionEvent(
+                req.eventId(), req.accountId(), req.type(),
+                req.amount(), req.currency(), req.eventTimestamp(), traceId));
 
         // Forward to Account Service — throws ResponseStatusException on failure
         accountClient.applyTransaction(req, traceId);

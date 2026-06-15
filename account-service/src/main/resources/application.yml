@@ -4,6 +4,17 @@ server:
 spring:
   application:
     name: account-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: account-service-audit
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        # Deserialize directly to our local TransactionEvent; no type header needed
+        spring.json.value-default-type: com.eventledger.account.kafka.TransactionEvent
+        spring.json.use.type.headers: "false"
   datasource:
     url: jdbc:h2:file:./data/account-service;AUTO_SERVER=TRUE
     driver-class-name: org.h2.Driver

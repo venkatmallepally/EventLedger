@@ -8,6 +8,7 @@ import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -16,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.eventledger.gateway.config.RateLimitFilter;
+import com.eventledger.gateway.kafka.TransactionEventPublisher;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
@@ -65,6 +67,8 @@ class EventGatewayTest {
     @Autowired MockMvc mvc;
     @Autowired RateLimitFilter rateLimitFilter;
     @Autowired CircuitBreakerRegistry circuitBreakerRegistry;
+    // Kafka publisher is mocked so tests never attempt a real broker connection
+    @MockBean TransactionEventPublisher transactionEventPublisher;
 
     static final String ADMIN_USER = "admin";
     static final String ADMIN_PASS = "admin123";

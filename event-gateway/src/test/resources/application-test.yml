@@ -1,6 +1,17 @@
 spring:
   datasource:
     url: jdbc:h2:mem:gateway-test;DB_CLOSE_DELAY=-1
+  kafka:
+    bootstrap-servers: localhost:19092   # non-existent; publisher is @MockBean in tests
+    admin:
+      properties:
+        request.timeout.ms: "500"
+        default.api.timeout.ms: "500"
+
+management:
+  health:
+    kafka:
+      enabled: false   # no Kafka broker in unit tests
 
 app:
   rate-limit:

@@ -1,3 +1,12 @@
 spring:
   datasource:
     url: jdbc:h2:mem:account-test;DB_CLOSE_DELAY=-1
+  kafka:
+    bootstrap-servers: localhost:19092   # non-existent; listener disabled in tests
+    listener:
+      auto-startup: false   # do not connect to Kafka during tests
+
+management:
+  health:
+    kafka:
+      enabled: false   # no Kafka broker in unit tests
