@@ -9,6 +9,8 @@ import com.eventledger.gateway.repository.EventRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -32,14 +34,25 @@ public class EventService {
     private final ObjectMapper mapper;
     private final com.eventledger.gateway.client.AccountServiceClient accountClient;
     private final TransactionEventPublisher eventPublisher;
+    private final Counter newEventCounter;
+    private final Counter duplicateEventCounter;
 
     public EventService(EventRepository repo, ObjectMapper mapper,
                         com.eventledger.gateway.client.AccountServiceClient accountClient,
-                        TransactionEventPublisher eventPublisher) {
+                        TransactionEventPublisher eventPublisher,
+                        MeterRegistry meterRegistry) {
         this.repo = repo;
         this.mapper = mapper;
         this.accountClient = accountClient;
         this.eventPublisher = eventPublisher;
+        this.newEventCounter = Counter.builder("events.submitted")
+                .tag("outcome", "new")
+                .description("Number of new (non-duplicate) events accepted")
+                .register(meterRegistry);
+        this.duplicateEventCounter = Counter.builder("events.submitted")
+                .tag("outcome", "duplicate")
+                .description("Number of duplicate events received (idempotent re-submissions)")
+                .register(meterRegistry);
     }
 
     /**
@@ -49,6 +62,7 @@ public class EventService {
     public Map.Entry<EventResponse, Boolean> submitEvent(EventRequest req, String traceId) {
         Optional<Event> existing = repo.findByEventId(req.eventId());
         if (existing.isPresent()) {
+            duplicateEventCounter.increment();
             log.info("Duplicate event eventId={} traceId={}", req.eventId(), traceId);
             return Map.entry(toResponse(existing.get()), true);
         }
@@ -70,6 +84,7 @@ public class EventService {
         }
 
         Event saved = repo.save(e);
+        newEventCounter.increment();
         log.info("Event stored eventId={} accountId={} type={} amount={} traceId={}",
                 req.eventId(), req.accountId(), req.type(), req.amount(), traceId);
 
